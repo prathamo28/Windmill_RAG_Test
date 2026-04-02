@@ -13,16 +13,35 @@ A minimal Retrieval-Augmented Generation (RAG) application that answers question
 
 ## Prerequisites
 
-- Python 3.9+
 - A free [Groq API key](https://console.groq.com)
+- **Docker** (recommended) or Python 3.9+
 
-## Setup
+---
+
+## Option A — Run with Docker (recommended)
+
+```bash
+git clone https://github.com/prathamo28/Windmill_RAG_Test.git
+cd Windmill_RAG_Test
+cp .env.example .env
+# Add your Groq API key to .env
+docker build -t rag-windmill .
+docker run -p 8501:8501 --env-file .env rag-windmill
+```
+
+Opens at [http://localhost:8501](http://localhost:8501).
+
+The container automatically scrapes and ingests content on first run.
+
+---
+
+## Option B — Run locally
 
 ### 1. Clone and install
 
 ```bash
-git clone <repo-url>
-cd rag-windmill
+git clone https://github.com/prathamo28/Windmill_RAG_Test.git
+cd Windmill_RAG_Test
 pip install -r requirements.txt
 ```
 
@@ -30,17 +49,10 @@ pip install -r requirements.txt
 
 ```bash
 cp .env.example .env
-```
-
-Open `.env` and add your Groq API key:
-
-```
-GROQ_API_KEY=your_groq_api_key_here
+# Add your Groq API key to .env
 ```
 
 ### 3. Ingest content (run once)
-
-Scrapes windmill.digital, generates embeddings, and stores them locally:
 
 ```bash
 python ingest.py
@@ -56,12 +68,14 @@ streamlit run app.py
 
 Opens at [http://localhost:8501](http://localhost:8501).
 
+---
+
 ## Changing the knowledge base
 
 To use a different content source:
 1. Edit the `URLS` list in `scraper.py`
 2. Delete the `./chroma_db/` folder
-3. Re-run `python ingest.py`
+3. Re-run `python ingest.py` (or restart the Docker container)
 
 ## Running tests
 
