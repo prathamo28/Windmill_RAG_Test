@@ -1,6 +1,5 @@
-import asyncio
-from typing import Optional, List
-from playwright.async_api import async_playwright
+import requests
+from typing import List, Optional
 from langchain.schema import Document
 
 URLS = [
@@ -12,15 +11,14 @@ URLS = [
     "https://windmill.digital/experiences/",
 ]
 
+JINA_PREFIX = "https://r.jina.ai/"
 
-async def _scrape_page(page, url: str) -> Optional[Document]:
+
+def _scrape_page(url: str) -> Optional[Document]:
     try:
-        await page.goto(url, wait_until="networkidle", timeout=30000)
-        content = await page.evaluate("""() => {
-            document.querySelectorAll('nav, footer, script, style, header').forEach(el => el.remove());
-            return document.body.innerText;
-        }""")
-        text = content.strip()
+        response = requests.get(JINA_PREFIX + url, timeout=30)
+        response.raise_for_status()
+        text = response.text.strip()
         if not text:
             return None
         return Document(page_content=text, metadata={"source": url})
@@ -29,19 +27,11 @@ async def _scrape_page(page, url: str) -> Optional[Document]:
         return None
 
 
-async def _scrape_all() -> List[Document]:
-    async with async_playwright() as p:
-        browser = await p.chromium.launch()
-        page = await browser.new_page()
-        docs = []
-        for url in URLS:
-            doc = await _scrape_page(page, url)
-            if doc:
-                docs.append(doc)
-                print(f"Scraped: {url} ({len(doc.page_content)} chars)")
-        await browser.close()
-        return docs
-
-
 def get_documents() -> List[Document]:
-    return asyncio.run(_scrape_all())
+    docs = []
+    for url in URLS:
+        doc = _scrape_page(url)
+        if doc:
+            docs.append(doc)
+            print(f"Scraped: {url} ({len(doc.page_content)} chars)")
+    return docs

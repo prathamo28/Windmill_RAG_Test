@@ -4,7 +4,7 @@ A minimal Retrieval-Augmented Generation (RAG) application that answers question
 
 ## Stack
 
-- **Scraping:** Playwright (handles JS-rendered pages)
+- **Scraping:** Jina Reader API (handles JS-rendered pages, no browser needed)
 - **Chunking:** LangChain `RecursiveCharacterTextSplitter`
 - **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2` (local, free)
 - **Vector Store:** ChromaDB (local)
@@ -24,7 +24,6 @@ A minimal Retrieval-Augmented Generation (RAG) application that answers question
 git clone <repo-url>
 cd rag-windmill
 pip install -r requirements.txt
-playwright install chromium
 ```
 
 ### 2. Configure environment
